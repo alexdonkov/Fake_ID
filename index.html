@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Fake ID: talk your way out</title>
+  <meta name="description" content="A colorful pixel stealth game: sneak past guards, crack safes, and when you get caught, type an excuse the guard might believe.">
+  <meta name="theme-color" content="#2d1b4e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23ff6b9d'/><rect x='3' y='4' width='10' height='8' rx='1' fill='%23fffaf0'/><rect x='4' y='5' width='3' height='4' fill='%237b5cff'/><rect x='8' y='6' width='4' height='1' fill='%232d1b4e'/><rect x='8' y='8' width='3' height='1' fill='%232d1b4e'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="unit">
+      <div id="deco" aria-hidden="true">
+        <div class="shell">
+          <div class="shine"></div>
+          <div class="dpad"><span class="h"></span><span class="v"></span><span class="hub"></span></div>
+          <div class="ab"><span class="b">B</span><span class="a">A</span></div>
+          <div class="pills"><span>SELECT</span><span>START</span></div>
+          <div class="grille"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="led"></div>
+        </div>
+        <div class="bezel"><div class="brand">FAKE&nbsp;ID <b>C</b><b>O</b><b>L</b><b>O</b><b>R</b></div></div>
+      </div>
+      <canvas id="game" width="320" height="288" aria-label="Fake ID game screen"></canvas>
+      <input id="excuse" type="text" maxlength="80" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Type your excuse" disabled>
+    </div>
+  </div>
+  <div id="touch" hidden>
+    <div class="pad">
+      <button data-btn="up" class="up" aria-label="Up">▲</button>
+      <button data-btn="left" class="left" aria-label="Left">◀</button>
+      <button data-btn="right" class="right" aria-label="Right">▶</button>
+      <button data-btn="down" class="down" aria-label="Down">▼</button>
+    </div>
+    <button data-btn="start" class="start" aria-label="Pause">START</button>
+    <div class="btns">
+      <button data-btn="b" class="bbtn" aria-label="B: run or back">B<small>RUN</small></button>
+      <button data-btn="a" class="abtn" aria-label="A: action">A<small>ACT</small></button>
+    </div>
+  </div>
+  <noscript>Fake ID needs JavaScript to run.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

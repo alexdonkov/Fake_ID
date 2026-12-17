@@ -1,0 +1,99 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, #6c5ce7 0%, #2d1b4e 55%, #1b1033 100%);
+  font-family: "Press Start 2P", monospace;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+}
+#stage {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+body.ready #stage { justify-content: flex-start; padding-top: 8px; }
+@media (pointer: fine) { body.ready #stage { justify-content: center; padding-top: 0; } }
+
+#unit { position: relative; transform-origin: 50% 50%; will-change: transform; }
+#game {
+  position: relative; z-index: 3; display: block; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border-radius: 6px; background: #1b1033;
+  box-shadow: 0 0 0 3px #1b1033, 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* The handheld from the intro. Sizes are relative to the screen (#unit). */
+#deco { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+#deco .shell {
+  position: absolute; left: -15%; right: -15%; top: -18%; bottom: -135%;
+  border-radius: 9% / 4.5%;
+  border-bottom-right-radius: 26% 12%;
+  background: linear-gradient(160deg, #ff8fab 0%, #ff6b9d 45%, #e84393 100%);
+  box-shadow: inset -10px -14px 0 rgba(0, 0, 0, 0.12), inset 8px 8px 0 rgba(255, 255, 255, 0.25), 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+#deco .shine { position: absolute; left: 4%; top: 2%; width: 30%; height: 1.5%; border-radius: 99px; background: rgba(255, 255, 255, 0.4); }
+#deco .bezel {
+  position: absolute; left: -6%; right: -6%; top: -8%; bottom: -16%;
+  border-radius: 5% 5% 12% 5% / 5% 5% 12% 5%;
+  background: #2d1b4e; box-shadow: inset 0 0 0 3px #1b1033;
+}
+#deco .brand {
+  position: absolute; left: 0; right: 0; bottom: 3%; text-align: center;
+  color: #fffaf0; font-size: clamp(8px, 2.2vmin, 18px); letter-spacing: 0.08em;
+}
+#deco .brand b:nth-child(1) { color: #ff4757; } #deco .brand b:nth-child(2) { color: #ff9f43; }
+#deco .brand b:nth-child(3) { color: #ffd93d; } #deco .brand b:nth-child(4) { color: #2ed573; }
+#deco .brand b:nth-child(5) { color: #48dbfb; }
+#deco .dpad { position: absolute; left: 4%; top: 42%; width: 30%; aspect-ratio: 1; }
+#deco .dpad .h, #deco .dpad .v { position: absolute; background: #3ec9b6; border-radius: 6px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px #1b1033; }
+#deco .dpad .h { left: 0; right: 0; top: 34%; height: 32%; }
+#deco .dpad .v { top: 0; bottom: 0; left: 34%; width: 32%; }
+#deco .dpad .hub { position: absolute; left: 38%; top: 38%; width: 24%; height: 24%; border-radius: 50%; background: #2aa596; }
+#deco .ab { position: absolute; right: 3%; top: 44%; width: 38%; height: 16%; transform: rotate(-22deg); }
+#deco .ab span {
+  position: absolute; top: 0; width: 44%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; color: rgba(27, 16, 51, 0.6); font-size: clamp(8px, 2.4vmin, 20px);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px #1b1033;
+}
+#deco .ab .b { left: 0; background: #a29bfe; top: 20%; }
+#deco .ab .a { right: 0; background: #ffd93d; }
+#deco .pills { position: absolute; left: 30%; right: 30%; top: 82%; display: flex; justify-content: space-between; }
+#deco .pills span {
+  width: 44%; padding-top: 10%; position: relative; border-radius: 99px; background: #7b5cff;
+  box-shadow: 0 0 0 3px #1b1033; transform: rotate(-22deg);
+  font-size: 0;
+}
+#deco .grille { position: absolute; right: 6%; top: 98%; width: 22%; height: 12%; display: flex; gap: 9%; transform: rotate(-30deg); }
+#deco .grille i { flex: 1; border-radius: 99px; background: rgba(27, 16, 51, 0.35); }
+#deco .led { position: absolute; left: 2%; top: 6%; width: 2.2%; aspect-ratio: 1; border-radius: 50%; background: #2ed573; box-shadow: 0 0 10px #2ed573; }
+
+#excuse {
+  position: absolute; z-index: 5; display: none;
+  opacity: 0.01; color: transparent; background: transparent; border: 0; outline: none; caret-color: transparent;
+  font-size: 16px; padding: 0;
+}
+
+/* Touch controls (phones and tablets) */
+#touch {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(255, 107, 157, 0) 0%, rgba(255, 107, 157, 0.25) 100%);
+}
+#touch[hidden] { display: none; }
+#touch button {
+  font-family: inherit; color: #1b1033; border: 0; cursor: pointer;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px #1b1033;
+  touch-action: none;
+}
+#touch button.on { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px #1b1033; filter: brightness(1.1); }
+#touch .pad { position: relative; width: min(42vw, 170px); aspect-ratio: 1; }
+#touch .pad button { position: absolute; width: 34%; height: 34%; background: #3ec9b6; border-radius: 10px; font-size: 14px; }
+#touch .pad .up { left: 33%; top: 0; } #touch .pad .down { left: 33%; bottom: 0; }
+#touch .pad .left { left: 0; top: 33%; } #touch .pad .right { right: 0; top: 33%; }
+#touch .start { align-self: flex-end; margin-bottom: 8px; padding: 8px 12px; border-radius: 99px; background: #a29bfe; font-size: 9px; }
+#touch .btns { display: flex; gap: 14px; align-items: center; transform: rotate(-15deg); }
+#touch .btns button { width: min(19vw, 76px); aspect-ratio: 1; border-radius: 50%; font-size: 16px; display: grid; place-items: center; line-height: 1; }
+#touch .btns small { display: block; font-size: 7px; margin-top: -10px; opacity: 0.7; }
+#touch .bbtn { background: #a29bfe; margin-top: 30px; }
+#touch .abtn { background: #ffd93d; }
