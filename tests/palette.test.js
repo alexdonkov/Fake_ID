@@ -56,6 +56,15 @@ test("no candy or neon colors anywhere in the game", () => {
   assert.deepEqual(loud, [], `too loud:\n${loud.join("\n")}`);
 });
 
+test("no neon hsl() colors either", () => {
+  const loud = [];
+  for (const f of ["src/sprites.js", "src/main.js", "styles.css"]) {
+    const src = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+    for (const m of src.matchAll(/hsla?\(([^,]+),\s*(\d+)%/g)) if (+m[2] > 50) loud.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(loud, [], `saturation over 50%:\n${loud.join("\n")}`);
+});
+
 test("each building still has a colorful accent set", () => {
   for (const t of THEMES) {
     const all = Object.values(ART[t]);
