@@ -6,7 +6,7 @@
 
 import { GUARD_PERSONAS, SKINS } from "./data.js";
 
-const GUARDS = ["boris", "dee", "penn"];
+const GUARDS = ["boris", "dee", "penn", "kit"];
 const DIFFS = ["easy", "medium", "hard"];
 const SKIN_IDS = ["agent", "courier", "cleaner", "executive"];
 
@@ -48,7 +48,7 @@ const CARRY = ["folder", "=file", "document", "paper", "package", "=box", "=case
 const TITLES = ["mr", "mr.", "mrs", "mrs.", "ms", "ms.", "dr", "dr.", "г-н", "г-жа"];
 const VOWELS = /[aeiouyаъоуеиюяэыё]/i;
 
-const GUARD_RULES = { boris: { threshold: 5 }, dee: { threshold: -10 }, penn: { threshold: 10 } };
+const GUARD_RULES = { boris: { threshold: 5 }, dee: { threshold: -10 }, penn: { threshold: 10 }, kit: { threshold: 0 } };
 const DIFF_SHIFT = { easy: -10, medium: 0, hard: 10 };
 
 const REPLIES = {
@@ -57,6 +57,7 @@ const REPLIES = {
       boris: ["{Role}. Fine. Paperwork tomorrow, 0800 sharp.", "Orders are orders. Carry on, quietly.", "Hmph. Your story checks out. Move along."],
       dee: ["{Role}? Sure. Just don't make me write a report.", "Ugh, fine. Go. I didn't see you.", "Okay, okay. Be quick about it."],
       penn: ["{Role}... it checks out. I'll be watching you.", "Hm. It adds up. For now. Don't touch anything.", "Fine. But I'll remember your face."],
+      kit: ["{Role}! Oh, that's in the handbook. Go ahead!", "Okay! Sorry for the trouble. Have a good night!", "Right, right. Carry on, please!"],
     },
     fail: {
       silence: "Cat got your tongue? You're coming with me.",
@@ -72,6 +73,7 @@ const REPLIES = {
       boris: "Negative. That story wouldn't fool a cadet.",
       dee: "Nope. Even I'm not that tired.",
       penn: "Wrong answer. You're coming with me.",
+      kit: "That's... not in the handbook. Please come with me.",
     },
   },
   bg: {
@@ -79,6 +81,7 @@ const REPLIES = {
       boris: ["Добре. Утре в 8 с документите.", "Заповедта си е заповед. Върви тихо."],
       dee: ["Добре де. Само без доклади.", "Хайде, тръгвай. Не те видях."],
       penn: ["Хм. Звучи логично. Засега.", "Добре. Но ще те запомня."],
+      kit: ["О, това го има в правилника. Минавай!", "Добре! Извинявай за безпокойството."],
     },
     fail: {
       silence: "Глътна ли си езика? Идваш с мен.",
@@ -94,6 +97,7 @@ const REPLIES = {
       boris: "Отрицателно. Идваш с мен.",
       dee: "Не. Дори аз не вярвам на това.",
       penn: "Грешен отговор. Идваш с мен.",
+      kit: "Това... го няма в правилника. Ела с мен.",
     },
   },
 };

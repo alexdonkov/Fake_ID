@@ -42,6 +42,13 @@ export const GUARD_PERSONAS = {
     again: "Twice in one night. Fascinating. Explain.",
     colors: { ...UNIFORM, s: "#f1c27d", c: "#2f3e5c", C: "#1d2840" },
   },
+  kit: {
+    id: "kit", name: "ROOKIE KIT",
+    persona: "Rookie guard in their first week. Eager and by-the-book. Impressed by job titles and confident people, but anything not in the handbook makes them nervous.",
+    first: "S-stop right there! I... I have to ask what you're doing here.",
+    again: "You again?! The handbook says I should... um... explain!",
+    colors: { ...UNIFORM, s: "#c68642", h: "#e07a1f", H: "#a8560f" },
+  },
 };
 
 export const SKINS = [
