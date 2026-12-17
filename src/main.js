@@ -8,6 +8,7 @@ import { generateLevel } from "./levelgen.js";
 import { solveLevel } from "./solver.js";
 import { makePatrol, patrolAt, sees, visionFor, coneRays, PLAYER_SPEED, RUN_SPEED, DIR_VEC, dirOf } from "./patrol.js";
 import { MINIGAMES, safeProximity, hackShowing, photoTarget, DIAL } from "./minigames.js";
+import { UI, LOOT } from "./palette.js";
 import { ART, renderMap, drawTileFx, drawPerson, drawPortrait, drawIcon } from "./sprites.js";
 import { sfx, unlockAudio, playMusic, stopMusic, setSound, setMusic } from "./sfx.js";
 import { judgeExcuse, checkApi, aiAvailable } from "./ai.js";
@@ -24,9 +25,8 @@ const excuseInput = document.getElementById("excuse");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = window.matchMedia("(pointer: coarse)").matches;
 
-const INK = "#1b1033", PLUM = "#2d1b4e", WHITE = "#ffffff";
-const CANDY = { pink: "#ff6b9d", yellow: "#ffd93d", teal: "#3ec9b6", purple: "#7b5cff", orange: "#ff9f43", red: "#ff4757", green: "#2ed573", blue: "#48dbfb", lilac: "#a29bfe" };
-const LOOT_COLOR = { PLANS: "#ffd93d", CHIP: "#48dbfb", GEM: "#3a86ff" };
+const INK = UI.ink, PLUM = UI.panel, WHITE = UI.text;
+const LOOT_COLOR = LOOT;
 
 // ---------- save ----------
 const SAVE_KEY = "fakeid.v1";
@@ -111,7 +111,7 @@ function box(x, y, w, h, fill, border = INK, r = 4) {
 }
 function pill(label, x, y, w, h, fill, o = {}) {
   box(x, y, w, h, fill, INK, h / 2);
-  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
   ctx.fillRect(x + h / 2, y + 2, w - h, 2);
   text(label, x + w / 2, y + Math.floor((h - 8) / 2), { align: "center", c: o.c || WHITE });
 }
@@ -199,7 +199,7 @@ function startRun(lv, mode) {
 }
 
 function roomName(sx = G.cam.sx, sy = G.cam.sy) { return G.lv.rooms[sy][sx].name; }
-function showBanner(t, col = CANDY.yellow) { G.banner = { text: t, t: 0, col }; sfx.banner(); }
+function showBanner(t, col = UI.amber) { G.banner = { text: t, t: 0, col }; sfx.banner(); }
 function pop(text, x, y, col = WHITE, big = false) { G.pops.push({ text, x, y, t: 0, col, big }); }
 function burst(x, y, cols, n = 14, spread = 60) {
   for (let i = 0; i < n; i++) {
@@ -208,7 +208,7 @@ function burst(x, y, cols, n = 14, spread = 60) {
   }
 }
 function confetti(n = 80) {
-  const cols = Object.values(CANDY);
+  const cols = [UI.red, UI.amber, UI.green, UI.teal, UI.blue, UI.text];
   for (let i = 0; i < n; i++) uiFx.push({ x: Math.random() * W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 40, vy: 40 + Math.random() * 60, life: 4, t: 0, col: cols[i % cols.length], g: 20, spin: Math.random() * 6 });
 }
 
@@ -314,7 +314,7 @@ function updatePlay(dt) {
         if (g.inv || g.lookT > 0) continue;
         if (Math.hypot(g.x - ptx, g.y - pty) * 16 <= d.noise) {
           g.lookT = 1.4; g.lookDir = dirOf(ptx - g.x, pty - g.y);
-          pop("?", g.x * 16 + 8, g.y * 16 - 6, CANDY.yellow, true);
+          pop("?", g.x * 16 + 8, g.y * 16 - 6, UI.amber, true);
           sfx.huh();
         }
       }
@@ -341,7 +341,7 @@ function updatePlay(dt) {
       const before = g.sus;
       g.sus += d.susRate * dt * (dist < 2 ? 2 : 1) * (p.running ? 1.5 : 1);
       if (dist < vision.near) g.sus = 1;
-      if (before < 0.25 && g.sus >= 0.25 && g.sus < 1) { pop("?", g.x * 16 + 8, g.y * 16 - 6, CANDY.yellow, true); sfx.huh(); }
+      if (before < 0.25 && g.sus >= 0.25 && g.sus < 1) { pop("?", g.x * 16 + 8, g.y * 16 - 6, UI.amber, true); sfx.huh(); }
       if (g.sus >= 1) { caught(g); return; }
     } else g.sus = Math.max(0, g.sus - 1.2 * dt);
   }
@@ -352,7 +352,7 @@ function updatePlay(dt) {
 
   // exit
   const allDone = G.objectives.every(o => o.done);
-  if (allDone && !G.allDoneShown) { G.allDoneShown = true; showBanner(`ALL DONE! TO THE ${G.lv.exitName.toUpperCase()}!`, CANDY.green); }
+  if (allDone && !G.allDoneShown) { G.allDoneShown = true; showBanner(`ALL DONE! TO THE ${G.lv.exitName.toUpperCase()}!`, UI.green); }
   const [tx, ty] = [Math.round(ptx), Math.round(pty)];
   if (allDone && tileAt(tx, ty) === "E") { endRun(true); return; }
 
@@ -441,18 +441,18 @@ function updateMini(dt) {
   const ev = M.def.step(s, dt, input);
   for (const e of ev) {
     if (e === "tick") sfx.tick();
-    if (e === "click") { sfx.click(); M.shake = 0.15; M.msg = { text: "CLICK!", t: 0, col: CANDY.green }; }
+    if (e === "click") { sfx.click(); M.shake = 0.15; M.msg = { text: "CLICK!", t: 0, col: UI.green }; }
     if (e === "set") sfx.set();
-    if (e === "open") { sfx.open(); M.end = { ok: true, t: 0 }; M.msg = { text: "OPEN!", t: 0, col: CANDY.yellow }; }
-    if (e === "miss") { sfx.miss(); M.shake = 0.3; M.msg = { text: s.kind === "plant" ? "WRONG!" : "CLUNK!", t: 0, col: CANDY.red }; }
+    if (e === "open") { sfx.open(); M.end = { ok: true, t: 0 }; M.msg = { text: "OPEN!", t: 0, col: UI.amber }; }
+    if (e === "miss") { sfx.miss(); M.shake = 0.3; M.msg = { text: s.kind === "plant" ? "WRONG!" : "CLUNK!", t: 0, col: UI.red }; }
     if (e === "beep") { const k = hackShowing(s); if (k >= 0) sfx.beep(s.seq[k]); }
-    if (e === "go") { sfx.go(); M.msg = { text: "YOUR TURN!", t: 0, col: CANDY.yellow }; }
+    if (e === "go") { sfx.go(); M.msg = { text: "YOUR TURN!", t: 0, col: UI.amber }; }
     if (e === "ok") sfx.beep(s.seq[s.lastOk]);
-    if (e === "done") { sfx.open(); M.end = { ok: true, t: 0 }; M.msg = { text: "DONE!", t: 0, col: CANDY.green }; }
+    if (e === "done") { sfx.open(); M.end = { ok: true, t: 0 }; M.msg = { text: "DONE!", t: 0, col: UI.green }; }
     if (e === "sharp") sfx.sharp();
     if (e === "snap") { sfx.shutter(); M.end = { ok: true, t: 0 }; M.flash = 1; }
-    if (e === "blur") { sfx.blur(); M.shake = 0.25; M.msg = { text: "BLURRY!", t: 0, col: CANDY.red }; }
-    if (e === "alarm") { sfx.alarm(); M.end = { ok: false, alarm: true, t: 0 }; M.msg = { text: "TOO LOUD!", t: 0, col: CANDY.red }; }
+    if (e === "blur") { sfx.blur(); M.shake = 0.25; M.msg = { text: "BLURRY!", t: 0, col: UI.red }; }
+    if (e === "alarm") { sfx.alarm(); M.end = { ok: false, alarm: true, t: 0 }; M.msg = { text: "TOO LOUD!", t: 0, col: UI.red }; }
   }
 }
 
@@ -464,19 +464,19 @@ function finishMini() {
     o.done = true;
     if (o.kind === "grab") {
       G.player.carrying = o.label;
-      burst(cx, cy, [CANDY.yellow, WHITE, CANDY.pink], 20);
-      pop(`GOT THE ${o.label}!`, cx, cy - 10, CANDY.yellow);
+      burst(cx, cy, [UI.amber, WHITE, UI.rust], 20);
+      pop(`GOT THE ${o.label}!`, cx, cy - 10, UI.amber);
       sfx.grab();
     } else if (o.kind === "plant") {
-      burst(cx, cy, [CANDY.green, CANDY.teal, WHITE], 12);
-      pop(`${o.label} PLANTED!`, cx, cy - 10, CANDY.green);
+      burst(cx, cy, [UI.green, UI.teal, WHITE], 12);
+      pop(`${o.label} PLANTED!`, cx, cy - 10, UI.green);
     } else {
       G.flash = 1;
-      burst(cx, cy, [WHITE, CANDY.blue], 10);
+      burst(cx, cy, [WHITE, UI.blue], 10);
       pop("SNAP!", cx, cy - 10, WHITE);
     }
     const left = G.objectives.filter(x => !x.done).length;
-    if (left) pop(`${left} TO GO`, G.player.x, G.player.y - 22, CANDY.teal);
+    if (left) pop(`${left} TO GO`, G.player.x, G.player.y - 22, UI.teal);
   } else if (end.alarm) {
     // the nearest guard heard that and comes to look
     let best = null, bd = Infinity;
@@ -484,8 +484,8 @@ function finishMini() {
     for (const g of G.guards) { const dd = Math.hypot(g.x - ptx, g.y - pty); if (dd < bd) { bd = dd; best = g; } }
     if (best) {
       investigate(best, ptx, pty);
-      pop("!?", best.x * 16 + 8, best.y * 16 - 6, CANDY.red, true);
-      showBanner(`${best.persona.name} HEARD THAT! HIDE!`, CANDY.red);
+      pop("!?", best.x * 16 + 8, best.y * 16 - 6, UI.red, true);
+      showBanner(`${best.persona.name} HEARD THAT! HIDE!`, UI.red);
     }
     G.shake = 0.3;
   }
@@ -496,7 +496,7 @@ function finishMini() {
 function caught(g) {
   sfx.caught();
   G.shake = 0.4;
-  pop("!", g.x * 16 + 8, g.y * 16 - 6, CANDY.red, true);
+  pop("!", g.x * 16 + 8, g.y * 16 - 6, UI.red, true);
   G.caughtCount++;
   const persona = g.persona;
   const line = g.caught > 0 ? persona.again : persona.first;
@@ -598,7 +598,7 @@ function endTalk() {
   if (v.ok) {
     G.passes++;
     G.calm = G.diff.calm;
-    showBanner(`${G.diff.calm}s TO SLIP AWAY!`, CANDY.teal);
+    showBanner(`${G.diff.calm}s TO SLIP AWAY!`, UI.teal);
   } else {
     G.fails++;
     G.chances--;
@@ -612,7 +612,7 @@ function endTalk() {
     }
     G.cam = { sx: Math.floor(G.lv.spawn[0] / 10), sy: Math.floor(G.lv.spawn[1] / 8) };
     G.calm = 2.5;
-    showBanner(`THROWN OUT! ${G.chances} ${G.chances === 1 ? "CHANCE" : "CHANCES"} LEFT`, CANDY.red);
+    showBanner(`THROWN OUT! ${G.chances} ${G.chances === 1 ? "CHANCE" : "CHANCES"} LEFT`, UI.red);
   }
   T = null;
   go("play");
@@ -794,7 +794,7 @@ function draw() {
   ctx.restore();
 }
 
-function skyBackground(top = "#6c5ce7", bottom = "#ff9ff3") {
+function skyBackground(top = "#1b2333", bottom = "#4a3a48") {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, top); g.addColorStop(1, bottom);
   ctx.fillStyle = g;
@@ -807,7 +807,7 @@ function skyline(y, col, seed, speed) {
     const x = i * 40 - off;
     const h = 30 + ((hashStr(String(i + Math.floor((clock * speed) / 40)) + seed) % 50));
     ctx.fillRect(x, y - h, 34, h + 60);
-    ctx.fillStyle = "rgba(255,240,150,0.85)";
+    ctx.fillStyle = "rgba(232,196,120,0.7)";
     for (let wy = y - h + 6; wy < y + 10; wy += 9) for (let wx = x + 5; wx < x + 30; wx += 8) if ((hashStr(`${i}${wx}${wy}${seed}`) % 3) === 0) ctx.fillRect(wx, wy, 3, 4);
     ctx.fillStyle = col;
   }
@@ -815,7 +815,7 @@ function skyline(y, col, seed, speed) {
 
 function logo(cx, y, scale = 1) {
   const word = "FAKE ID";
-  const cols = [CANDY.pink, CANDY.orange, CANDY.yellow, CANDY.green, null, CANDY.blue, CANDY.lilac];
+  const cols = UI.logo;
   ctx.font = `${16 * scale}px "Press Start 2P"`;
   ctx.textBaseline = "top"; ctx.textAlign = "left";
   const total = ctx.measureText(word).width;
@@ -823,7 +823,7 @@ function logo(cx, y, scale = 1) {
   [...word].forEach((ch, i) => {
     const w = ctx.measureText(ch).width;
     if (ch !== " ") {
-      const by = y + Math.round(Math.sin(clock * 4 + i * 0.7) * 2 * scale);
+      const by = y;
       ctx.fillStyle = INK; ctx.fillText(ch, x + 2 * scale, by + 2 * scale);
       ctx.fillText(ch, x - scale, by); ctx.fillText(ch, x + scale, by); ctx.fillText(ch, x, by - scale); ctx.fillText(ch, x, by + scale);
       ctx.fillStyle = cols[i]; ctx.fillText(ch, x, by);
@@ -844,25 +844,25 @@ function drawBoot() {
   }
   const k = Math.min(1, (t - 0.5) / 0.4);
   ctx.globalAlpha = k;
-  skyBackground("#6c5ce7", "#fd79a8");
-  const stripes = [CANDY.red, CANDY.orange, CANDY.yellow, CANDY.green, CANDY.blue, CANDY.purple];
-  stripes.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, 150 + i * 6, W, 6); });
+  skyBackground("#1b2333", "#553c45");
+  ctx.fillStyle = UI.red; ctx.fillRect(0, 152, W, 8);
+  ctx.fillStyle = UI.amber; ctx.fillRect(0, 162, W, 2);
   logo(W / 2, 100, 2);
   text("A STEALTH + TALKING GAME", W / 2, 200, { align: "center", c: WHITE });
   ctx.globalAlpha = 1;
 }
 
 function drawTitle() {
-  skyBackground("#341f97", "#ff9ff3");
-  ctx.fillStyle = "#ffeaa7";
-  ctx.beginPath(); ctx.arc(250, 60, 22, 0, Math.PI * 2); ctx.fill();
+  skyBackground("#121a2a", "#5a3c48");
+  ctx.fillStyle = "#e6dcc0";
+  ctx.beginPath(); ctx.arc(276, 122, 14, 0, Math.PI * 2); ctx.fill();
   for (let i = 0; i < 30; i++) { const tw = Math.sin(clock * 3 + i) > 0.3; if (tw) { ctx.fillStyle = WHITE; ctx.fillRect((i * 53) % W, (i * 37) % 120, 1, 1); } }
-  skyline(230, "#5f27cd", "a", 6);
-  skyline(250, "#341f97", "b", 12);
-  ctx.fillStyle = "#130f40";
+  skyline(230, "#2b3447", "a", 6);
+  skyline(250, "#1d2433", "b", 12);
+  ctx.fillStyle = "#11151d";
   ctx.fillRect(0, 250, W, 38);
   logo(W / 2, 40, 2.4);
-  text("TALK YOUR WAY OUT", W / 2, 92, { align: "center", c: CANDY.yellow });
+  text("TALK YOUR WAY OUT", W / 2, 92, { align: "center", c: UI.amber });
   // the spy sneaking along the roof line
   const sx = (clock * 30) % (W + 40) - 20;
   ctx.save();
@@ -871,7 +871,7 @@ function drawTitle() {
   drawPerson(ctx, -8, -16, SKINS[save.skin % SKINS.length].colors, SKINS[save.skin % SKINS.length].head, "right", Math.floor(clock * 8) % 4);
   ctx.restore();
   if (Math.floor(clock * 2) % 2 === 0) text(coarse ? "TAP TO START" : "PRESS ENTER", W / 2, 150, { align: "center", c: WHITE });
-  text("SNEAK · GET CAUGHT · MAKE AN EXCUSE", W / 2, 266, { align: "center", c: CANDY.lilac, vt: true, size: 16, shadow: false });
+  text("SNEAK · GET CAUGHT · MAKE AN EXCUSE", W / 2, 266, { align: "center", c: UI.faint, vt: true, size: 16, shadow: false });
   hit(0, 0, W, H, () => { go("setup"); sfx.select(); playMusic("menu"); });
 }
 
@@ -883,7 +883,7 @@ function drawThumb(lv, x, y, s, mode) {
     let col = A.floor;
     if (ch === "#") col = A.wallTop;
     else if (ch === ",") col = A.alt;
-    else if (ch === "E") col = CANDY.green;
+    else if (ch === "E") col = UI.green;
     else if (isSolid(ch)) col = ch === "P" ? A.plant : ch === "F" || ch === "R" ? A.metal : A.wood;
     ctx.fillStyle = col;
     ctx.fillRect(x + tx * s, y + ty * s, s, s);
@@ -891,11 +891,11 @@ function drawThumb(lv, x, y, s, mode) {
   const blink = Math.floor(clock * 3) % 2;
   for (const o of lv.mission.objectives) {
     const [ox, oy] = lv.spots[o.spot];
-    ctx.fillStyle = blink ? CANDY.yellow : WHITE;
+    ctx.fillStyle = blink ? UI.amber : WHITE;
     ctx.fillRect(x + ox * s - 1, y + oy * s - 1, s + 2, s + 2);
   }
   for (const g of lv.guards) {
-    ctx.fillStyle = CANDY.red;
+    ctx.fillStyle = UI.red;
     const p = patrolAt(makePatrol(g.path, DIFFICULTIES[mode || "medium"].guardSpeed), clock);
     ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
   }
@@ -904,31 +904,31 @@ function drawThumb(lv, x, y, s, mode) {
 }
 
 function drawSetup() {
-  skyBackground("#00b894", "#81ecec");
-  ctx.fillStyle = "rgba(255,255,255,0.15)";
+  skyBackground("#1f2a38", "#3a4a5c");
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
   for (let i = 0; i < 12; i++) ctx.fillRect(((i * 41 + clock * 10) % (W + 40)) - 40, (i * 23) % H, 30, 4);
   box(8, 6, 304, 18, PLUM);
-  text("MISSION SETUP", W / 2, 11, { align: "center", c: CANDY.yellow });
+  text("MISSION SETUP", W / 2, 11, { align: "center", c: UI.amber });
   const opts = buildingOptions(save.mode);
   const opt = opts[Math.min(save.pick, opts.length - 1)];
   const lv = optionLevel(opt, save.mission);
   const skin = SKINS[save.skin % SKINS.length];
-  const modeCol = { easy: CANDY.green, medium: CANDY.orange, hard: CANDY.red }[save.mode];
+  const modeCol = { easy: UI.green, medium: UI.orange, hard: UI.red }[save.mode];
   const rowsDef = [
     { id: 0, label: "MODE", value: DIFFICULTIES[save.mode].name, col: modeCol },
-    { id: 1, label: "BUILDING", value: opt.label, col: CANDY.purple, star: opt.key && save.stars[opt.type === "classic" ? `classic-${lv?.mission.id}-${save.mode}` : opt.key] },
-    ...(opt.type === "classic" ? [{ id: 2, label: "MISSION", value: lv.mission.name, col: CANDY.pink }] : []),
-    { id: 3, label: "OUTFIT", value: skin.name, col: CANDY.teal },
+    { id: 1, label: "BUILDING", value: opt.label, col: UI.plum, star: opt.key && save.stars[opt.type === "classic" ? `classic-${lv?.mission.id}-${save.mode}` : opt.key] },
+    ...(opt.type === "classic" ? [{ id: 2, label: "MISSION", value: lv.mission.name, col: UI.rust }] : []),
+    { id: 3, label: "OUTFIT", value: skin.name, col: UI.teal },
   ];
   let y = 32;
   for (const r of rowsDef) {
     const sel = setupRow === r.id;
-    box(10, y, 300, 18, sel ? WHITE : "rgba(255,255,255,0.75)", sel ? INK : "rgba(27,16,51,0.5)");
+    box(10, y, 300, 18, sel ? UI.paper : "rgba(214,206,190,0.82)", sel ? INK : "rgba(14,16,22,0.5)");
     text(r.label, 18, y + 5, { c: INK, shadow: false });
     box(104, y + 2, 200, 14, r.col, INK, 3);
     text(r.value, 204, y + 5, { align: "center", c: WHITE });
     if (sel) { text("◀", 92, y + 5, { c: INK, shadow: false }); text("▶", 306, y + 5, { c: INK, shadow: false }); }
-    if (r.star) for (let i = 0; i < r.star; i++) drawIcon(ctx, "star", 108 + i * 9, y + 5, CANDY.yellow);
+    if (r.star) for (let i = 0; i < r.star; i++) drawIcon(ctx, "star", 108 + i * 9, y + 5, UI.amber);
     const rowId = r.id;
     hit(10, y, 92, 18, () => { setupRow = rowId; sfx.move(); });
     hit(104, y, 100, 18, () => { setupRow = rowId; changeSetup(rowId, -1); });
@@ -937,11 +937,11 @@ function drawSetup() {
   }
   // info card
   const cy = y + 2;
-  box(10, cy, 300, 246 - cy, "#fffaf0");
+  box(10, cy, 300, 246 - cy, UI.paper);
   if (lv) {
     drawThumb(lv, 16, cy + 6, 4, save.mode);
     const name = `${lv.mission.name}`;
-    text(name, 104, cy + 6, { c: CANDY.purple, shadow: false });
+    text(name, 104, cy + 6, { c: UI.heading, shadow: false });
     const lines = wrap(lv.mission.brief, 200, { vt: true, size: 16 });
     lines.slice(0, 4).forEach((l, i) => text(l, 104, cy + 18 + i * 13, { c: INK, vt: true, size: 16, shadow: false }));
     const bt = botTime(lv, save.mode);
@@ -949,12 +949,12 @@ function drawSetup() {
     const statY = cy + 78;
     text(`${nG} GUARDS · ${fmt(DIFFICULTIES[save.mode].levelSeconds)} · ${DIFFICULTIES[save.mode].chances} ${DIFFICULTIES[save.mode].chances === 1 ? "CHANCE" : "CHANCES"}`, 16, statY, { c: INK, shadow: false });
     if (bt) {
-      box(16, statY + 12, 138, 12, CANDY.green, INK, 3);
+      box(16, statY + 12, 138, 12, UI.green, INK, 3);
       text(`BOT CLEARED ✓ ${bt}s`, 85, statY + 14, { align: "center", c: WHITE });
     }
-    text(lv.generated ? `FORGED · SEED ${lv.seed}` : "HAND-MADE MAP", 162, statY + 14, { c: "#636e72", shadow: false });
+    text(lv.generated ? `FORGED · SEED ${lv.seed}` : "HAND-MADE MAP", 162, statY + 14, { c: UI.muted, shadow: false });
   } else {
-    text("RANDOM BUILDING", 160, cy + 10, { align: "center", c: CANDY.purple, shadow: false });
+    text("RANDOM BUILDING", 160, cy + 10, { align: "center", c: UI.heading, shadow: false });
     wrap("The forge builds a brand-new building from the rules of this mode. A bot plays it first: if the bot can't sneak through unseen, the building is scrapped and a new one is made.", 280, { vt: true, size: 16 })
       .forEach((l, i) => text(l, 20, cy + 26 + i * 13, { c: INK, vt: true, size: 16, shadow: false }));
   }
@@ -967,18 +967,18 @@ function drawSetup() {
   text(skin.perk, 20, 230, { c: INK, vt: true, size: 16, shadow: false });
   // start button
   const sel = setupRow === 4;
-  pill(opt.type === "random" ? "FORGE & PLAY" : "START", 100, 253, 120, 18, sel ? (Math.floor(clock * 4) % 2 ? CANDY.pink : CANDY.red) : CANDY.pink);
+  pill(opt.type === "random" ? "FORGE & PLAY" : "START", 100, 253, 120, 18, sel ? (Math.floor(clock * 4) % 2 ? UI.rust : UI.red) : UI.rust);
   hit(100, 253, 120, 18, () => { setupRow = 4; startSelected(); });
-  text(coarse ? "B: RULES" : "↑↓ ←→ · ENTER · B/SHIFT: RULES", W / 2, 275, { align: "center", c: PLUM, vt: true, size: 12, shadow: false });
+  text(coarse ? "B: RULES" : "↑↓ ←→ · ENTER · B/SHIFT: RULES", W / 2, 275, { align: "center", c: UI.paperLine, vt: true, size: 12, shadow: false });
   hit(0, 276, W, 12, () => { showRules = true; });
   if (showRules) drawRules();
 }
 
 function drawRules() {
-  ctx.fillStyle = "rgba(27,16,51,0.85)";
+  ctx.fillStyle = "rgba(14,16,22,0.85)";
   ctx.fillRect(0, 0, W, H);
-  box(14, 20, 292, 250, "#fffaf0");
-  text("HOW LEVELS ARE MADE", W / 2, 30, { align: "center", c: CANDY.purple, shadow: false });
+  box(14, 20, 292, 250, UI.paper);
+  text("HOW LEVELS ARE MADE", W / 2, 30, { align: "center", c: UI.heading, shadow: false });
   let y = 48;
   RULE_TEXT.forEach((r, i) => {
     const lines = wrap(`${i + 1}. ${r}`, 268, { vt: true, size: 16 });
@@ -987,27 +987,27 @@ function drawRules() {
   });
   const rules = LEVEL_RULES[save.mode];
   y += 4;
-  text(`${DIFFICULTIES[save.mode].name}: ${rules.guards} guards · ${rules.objectives.plant} bugs or ${rules.objectives.photo} photos`, 24, y, { c: CANDY.red, vt: true, size: 16, shadow: false });
-  text(`speed ${DIFFICULTIES[save.mode].guardSpeed} · ${DIFFICULTIES[save.mode].excuseSeconds}s to type an excuse`, 24, y + 13, { c: CANDY.red, vt: true, size: 16, shadow: false });
-  pill("GOT IT", 120, 244, 80, 16, CANDY.teal);
+  text(`${DIFFICULTIES[save.mode].name}: ${rules.guards} guards · ${rules.objectives.plant} bugs or ${rules.objectives.photo} photos`, 24, y, { c: UI.badText, vt: true, size: 16, shadow: false });
+  text(`speed ${DIFFICULTIES[save.mode].guardSpeed} · ${DIFFICULTIES[save.mode].excuseSeconds}s to type an excuse`, 24, y + 13, { c: UI.badText, vt: true, size: 16, shadow: false });
+  pill("GOT IT", 120, 244, 80, 16, UI.teal);
   hit(0, 0, W, H, () => { showRules = false; });
 }
 
 function drawForge() {
-  skyBackground("#2d3436", "#6c5ce7");
+  skyBackground("#1a1f2a", "#34405a");
   box(8, 6, 304, 18, PLUM);
-  text("THE FORGE", W / 2, 11, { align: "center", c: CANDY.orange });
+  text("THE FORGE", W / 2, 11, { align: "center", c: UI.orange });
   if (F.current) drawThumb(F.current, 80, 34, 8, F.mode);
   const v = F.verdict;
   if (v) {
     const ok = v.ok;
-    box(40, 168, 240, 18, ok ? CANDY.green : CANDY.red);
+    box(40, 168, 240, 18, ok ? UI.green : UI.red);
     text(F.log[0].why + (ok ? " ✓" : " ✗"), W / 2, 173, { align: "center" });
   }
   F.log.slice(1, 5).forEach((l, i) => text(`seed ${l.seed}: ${l.why.toLowerCase()}`, W / 2, 194 + i * 12, { align: "center", c: "rgba(255,255,255,0.7)", vt: true, size: 14, shadow: false }));
-  text(`${DIFFICULTIES[F.mode].name} · TRY ${F.tries}`, W / 2, 246, { align: "center", c: CANDY.yellow });
+  text(`${DIFFICULTIES[F.mode].name} · TRY ${F.tries}`, W / 2, 246, { align: "center", c: UI.amber });
   if (F.done) {
-    pill("PLAY IT!", 110, 262, 100, 18, Math.floor(clock * 4) % 2 ? CANDY.pink : CANDY.red);
+    pill("PLAY IT!", 110, 262, 100, 18, Math.floor(clock * 4) % 2 ? UI.rust : UI.red);
     hit(110, 262, 100, 18, () => { pressed.a = true; });
   } else text("generating + bot testing...", W / 2, 266, { align: "center", c: WHITE, vt: true, size: 16, shadow: false });
 }
@@ -1034,21 +1034,21 @@ function drawPlay(dim = false) {
     const px = o.pos[0] * 16 - ox, py = o.pos[1] * 16 - oy;
     if (px < -16 || py < -16 || px > SW || py > SH) continue;
     if (o.done) {
-      if (o.kind === "plant") { c.fillStyle = CANDY.green; c.fillRect(px + 11, py + 1, 4, 4); c.fillStyle = INK; c.fillRect(px + 12, py + 2, 2, 2); }
-      else if (o.kind === "photo") drawIcon(c, "check", px + 4, py - 6, CANDY.green);
+      if (o.kind === "plant") { c.fillStyle = UI.green; c.fillRect(px + 11, py + 1, 4, 4); c.fillStyle = INK; c.fillRect(px + 12, py + 2, 2, 2); }
+      else if (o.kind === "photo") drawIcon(c, "check", px + 4, py - 6, UI.green);
     } else {
       const b = Math.round(Math.sin(clock * 5 + o.i) * 2);
-      c.strokeStyle = Math.floor(clock * 4) % 2 ? CANDY.yellow : WHITE;
+      c.strokeStyle = Math.floor(clock * 4) % 2 ? UI.amber : WHITE;
       c.lineWidth = 1;
       c.strokeRect(px + 0.5, py + 0.5, 15, 15);
-      drawIcon(c, "star", px + 4, py - 9 + b, CANDY.yellow);
+      drawIcon(c, "star", px + 4, py - 9 + b, UI.amber);
     }
   }
   // exit arrows once done
   if (G.objectives.every(o => o.done)) {
     for (let ty = y0; ty <= y0 + 8; ty++) for (let tx = x0; tx <= x0 + 10; tx++) if (tileAt(tx, ty) === "E") {
       const b = Math.round(Math.sin(clock * 6) * 2);
-      c.fillStyle = CANDY.green;
+      c.fillStyle = UI.green;
       c.fillRect(tx * 16 - ox + 6, ty * 16 - oy - 8 + b, 4, 4);
       c.fillRect(tx * 16 - ox + 4, ty * 16 - oy - 4 + b, 8, 2);
     }
@@ -1066,7 +1066,7 @@ function drawPlay(dim = false) {
     c.closePath();
     const calm = G.calm > 0 || G.grace > 0;
     const s = Math.min(1, g.sus);
-    c.fillStyle = calm ? "rgba(72,219,251,0.22)" : `rgba(255,${Math.round(217 - 160 * s)},${Math.round(61 - 40 * s)},${0.28 + 0.25 * s})`;
+    c.fillStyle = calm ? "rgba(140,190,215,0.24)" : `rgba(255,${Math.round(226 - 150 * s)},${Math.round(140 - 80 * s)},${0.32 + 0.2 * s})`;
     c.fill();
   }
 
@@ -1078,16 +1078,16 @@ function drawPlay(dim = false) {
       const px = Math.round(g.x * 16 - ox), py = Math.round(g.y * 16 - oy - 4);
       if (px < -16 || py < -16 || px > SW || py > SH) continue;
       drawPerson(c, px, py, g.persona.colors, "guard", g.dir, g.moving ? Math.floor(clock * 7 + g.n) % 4 : 0, { badge: true, glasses: g.id === "penn", mustache: g.id === "boris" });
-      if (G.calm > 0) { c.fillStyle = CANDY.blue; c.font = '8px "Press Start 2P"'; c.fillText("z", px + 12, py - 2 - (Math.floor(clock * 2) % 2) * 2); }
+      if (G.calm > 0) { c.fillStyle = UI.blue; c.font = '8px "Press Start 2P"'; c.fillText("z", px + 12, py - 2 - (Math.floor(clock * 2) % 2) * 2); }
       else if (g.sus > 0.05) {
         c.fillStyle = INK; c.fillRect(px + 2, py - 5, 12, 4);
-        c.fillStyle = g.sus > 0.6 ? CANDY.red : CANDY.yellow; c.fillRect(px + 3, py - 4, Math.round(10 * Math.min(1, g.sus)), 2);
+        c.fillStyle = g.sus > 0.6 ? UI.red : UI.amber; c.fillRect(px + 3, py - 4, Math.round(10 * Math.min(1, g.sus)), 2);
       }
-      if (g.inv) { c.fillStyle = CANDY.red; c.fillRect(px + 7, py - 9, 2, 4); c.fillRect(px + 7, py - 4, 2, 1); }
+      if (g.inv) { c.fillStyle = UI.red; c.fillRect(px + 7, py - 9, 2, 4); c.fillRect(px + 7, py - 4, 2, 1); }
     } else {
       const p = e.p;
       const px = Math.round(p.x - 8 - ox), py = Math.round(p.y - 12 - oy);
-      drawPerson(c, px, py, G.skin.colors, G.skin.head, p.dir, p.frame, { carry: p.carrying ? LOOT_COLOR[p.carrying] || CANDY.yellow : null });
+      drawPerson(c, px, py, G.skin.colors, G.skin.head, p.dir, p.frame, { carry: p.carrying ? LOOT_COLOR[p.carrying] || UI.amber : null });
       if (p.running && p.moving) { c.fillStyle = "rgba(255,255,255,0.6)"; c.fillRect(px + (p.dir === "left" ? 14 : -2), py + 13, 3, 1); }
     }
   }
@@ -1098,7 +1098,7 @@ function drawPlay(dim = false) {
     const px = near.pos[0] * 16 - ox, py = near.pos[1] * 16 - oy;
     const b = Math.round(Math.sin(clock * 8));
     c.fillStyle = INK; c.fillRect(px + 2, py - 20 + b, 12, 10);
-    c.fillStyle = CANDY.pink; c.fillRect(px + 3, py - 19 + b, 10, 8);
+    c.fillStyle = UI.rust; c.fillRect(px + 3, py - 19 + b, 10, 8);
     c.fillStyle = WHITE; c.font = '8px "Press Start 2P"'; c.textBaseline = "top"; c.fillText("A", px + 4, py - 19 + b);
   }
 
@@ -1130,35 +1130,35 @@ function drawPlay(dim = false) {
     text(G.banner.text, W / 2, y + 4, { align: "center", c: INK, shadow: false });
   }
   drawHud();
-  if (dim) { ctx.fillStyle = "rgba(27,16,51,0.6)"; ctx.fillRect(0, 0, W, H); }
+  if (dim) { ctx.fillStyle = "rgba(14,16,22,0.6)"; ctx.fillRect(0, 0, W, H); }
 }
 
 function drawHud() {
   const g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, "#6c5ce7"); g.addColorStop(1, "#fd79a8");
+  g.addColorStop(0, "#1e2532"); g.addColorStop(1, "#2a3242");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, HUD);
   ctx.fillStyle = INK; ctx.fillRect(0, HUD - 2, W, 2);
   // chances
-  for (let i = 0; i < G.diff.chances; i++) drawIcon(ctx, "heart", 8 + i * 10, 6, i < G.chances ? CANDY.red : "#636e72");
+  for (let i = 0; i < G.diff.chances; i++) drawIcon(ctx, "heart", 8 + i * 10, 6, i < G.chances ? UI.red : UI.muted);
   text(G.lv.generated ? G.lv.name : G.lv.name.split(" ").pop(), 8, 18, { c: WHITE, vt: true, size: 12, shadow: INK });
   // objectives
   const objs = G.objectives;
   const iconName = { grab: "safe", plant: "bug", photo: "cam" };
   let x = W / 2 - (objs.length * 12) / 2;
   for (const o of objs) {
-    box(x, 5, 9, 9, o.done ? CANDY.green : "rgba(255,255,255,0.35)", INK, 2);
-    drawIcon(ctx, o.done ? "check" : iconName[o.kind], x + 1, 6, o.done ? WHITE : CANDY.yellow);
+    box(x, 5, 9, 9, o.done ? UI.green : "rgba(255,255,255,0.35)", INK, 2);
+    drawIcon(ctx, o.done ? "check" : iconName[o.kind], x + 1, 6, o.done ? WHITE : UI.amber);
     x += 12;
   }
   const left = objs.filter(o => !o.done).length;
-  text(left ? G.lv.mission.name : `GO TO THE ${G.lv.exitName.toUpperCase()}!`, W / 2, 19, { align: "center", c: left ? WHITE : CANDY.yellow, vt: true, size: 12, shadow: INK });
+  text(left ? G.lv.mission.name : `GO TO THE ${G.lv.exitName.toUpperCase()}!`, W / 2, 19, { align: "center", c: left ? WHITE : UI.amber, vt: true, size: 12, shadow: INK });
   // timer
   const low = G.time < 30;
-  box(W - 62, 5, 54, 12, low && Math.floor(clock * 4) % 2 ? CANDY.red : PLUM, INK, 3);
-  drawIcon(ctx, "clock", W - 59, 7, CANDY.yellow);
+  box(W - 62, 5, 54, 12, low && Math.floor(clock * 4) % 2 ? UI.red : PLUM, INK, 3);
+  drawIcon(ctx, "clock", W - 59, 7, UI.amber);
   text(fmt(G.time), W - 14, 7, { align: "right", c: WHITE });
-  text(G.player.running ? "RUNNING: NOISY!" : roomName(), W - 8, 19, { align: "right", c: G.player.running ? CANDY.yellow : WHITE, vt: true, size: 12, shadow: INK });
+  text(G.player.running ? "RUNNING: NOISY!" : roomName(), W - 8, 19, { align: "right", c: G.player.running ? UI.amber : WHITE, vt: true, size: 12, shadow: INK });
   if (!coarse) hit(W - 62, 5, 54, 12, () => { go("pause"); });
 }
 
@@ -1166,20 +1166,20 @@ function drawHud() {
 function noiseBar(x, y, w, noise) {
   text("NOISE", x, y, { c: WHITE, size: 8 });
   box(x + 46, y, w - 46, 8, PLUM, INK, 2);
-  ctx.fillStyle = noise > 0.66 ? CANDY.red : noise > 0.33 ? CANDY.orange : CANDY.green;
+  ctx.fillStyle = noise > 0.66 ? UI.red : noise > 0.33 ? UI.orange : UI.green;
   ctx.fillRect(x + 46, y, (w - 46) * noise, 8);
 }
 
 function drawMini() {
   const s = M.s;
-  ctx.fillStyle = "rgba(27,16,51,0.72)";
+  ctx.fillStyle = "rgba(14,16,22,0.72)";
   ctx.fillRect(0, 0, W, H);
   const sh = M.shake > 0 ? Math.round((Math.random() - 0.5) * 6) : 0;
   ctx.save();
   ctx.translate(sh, 0);
-  const panelCol = { grab: "#636e72", plant: "#2d3561", photo: "#2d3436" }[s.kind];
+  const panelCol = { grab: UI.muted, plant: "#283544", photo: "#2d3436" }[s.kind];
   box(16, 36, 288, 232, panelCol);
-  box(16, 36, 288, 18, { grab: CANDY.orange, plant: CANDY.teal, photo: CANDY.pink }[s.kind], INK, 4);
+  box(16, 36, 288, 18, { grab: UI.orange, plant: UI.teal, photo: UI.rust }[s.kind], INK, 4);
   text(M.def.title, W / 2, 41, { align: "center", c: WHITE });
   if (s.kind === "grab") drawSafe(s);
   else if (s.kind === "plant") drawHack(s);
@@ -1195,7 +1195,7 @@ function drawMini() {
   ctx.restore();
   if (M.flash) { ctx.fillStyle = `rgba(255,255,255,${M.flash})`; ctx.fillRect(0, 0, W, H); M.flash = Math.max(0, M.flash - 0.08); }
   if (coarse) {
-    pill("GIVE UP", 220, 230, 72, 14, CANDY.red);
+    pill("GIVE UP", 220, 230, 72, 14, UI.red);
     hit(220, 230, 72, 14, () => { pressed.b = true; });
   }
 }
@@ -1233,10 +1233,10 @@ function drawSafe(s) {
     }
   }
   ctx.restore();
-  ctx.fillStyle = s.hot ? CANDY.green : CANDY.orange;
+  ctx.fillStyle = s.hot ? UI.green : UI.orange;
   ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(cx - 6, cy - r - 10); ctx.lineTo(cx + 6, cy - r - 10); ctx.lineTo(cx, cy - r + 2); ctx.fill();
-  ctx.fillStyle = CANDY.red; ctx.beginPath(); ctx.moveTo(cx - 4, cy - r - 9); ctx.lineTo(cx + 4, cy - r - 9); ctx.lineTo(cx, cy - r); ctx.fill();
+  ctx.fillStyle = UI.red; ctx.beginPath(); ctx.moveTo(cx - 4, cy - r - 9); ctx.lineTo(cx + 4, cy - r - 9); ctx.lineTo(cx, cy - r); ctx.fill();
   // stethoscope meter
   const prox = safeProximity(s);
   text("LISTEN", 214, 66, { c: WHITE });
@@ -1244,38 +1244,38 @@ function drawSafe(s) {
   const bars = 10;
   for (let i = 0; i < bars; i++) {
     const on = prox * bars > i;
-    ctx.fillStyle = on ? (i > 7 ? CANDY.green : i > 4 ? CANDY.yellow : CANDY.orange) : "#3d3d5c";
+    ctx.fillStyle = on ? (i > 7 ? UI.green : i > 4 ? UI.amber : UI.orange) : "#3a4250";
     ctx.fillRect(226, 172 - i * 9, 24, 6);
   }
-  if (s.hot && Math.floor(clock * 10) % 2) { text("♪", 262, 86, { c: CANDY.green, size: 16 }); }
+  if (s.hot && Math.floor(clock * 10) % 2) { text("♪", 262, 86, { c: UI.green, size: 16 }); }
   // combination slots
   text("CODE", 214, 188, { c: WHITE });
   s.combo.forEach((n, i) => {
     const x = 210 + i * 18;
-    box(x, 200, 14, 14, i < s.index ? CANDY.green : PLUM, INK, 2);
+    box(x, 200, 14, 14, i < s.index ? UI.green : PLUM, INK, 2);
     text(i < s.index ? String(n).padStart(2, "0") : "??", x + 7, 203, { align: "center", c: WHITE, vt: true, size: 14, shadow: false });
   });
   if (coarse) {
-    pill("SET", 200, 216, 40, 12, CANDY.green);
+    pill("SET", 200, 216, 40, 12, UI.green);
     hit(200, 212, 44, 18, () => { pressed.a = true; });
   }
 }
 
 function drawHack(s) {
-  const colors = { up: CANDY.pink, right: CANDY.yellow, down: CANDY.teal, left: CANDY.lilac };
+  const colors = { up: UI.red, right: UI.amber, down: UI.teal, left: UI.blue };
   const glyph = { up: "▲", right: "▶", down: "▼", left: "◀" };
-  box(46, 66, 228, 120, "#130f40", INK, 4);
-  for (let y = 70; y < 184; y += 4) { ctx.fillStyle = "rgba(72,219,251,0.06)"; ctx.fillRect(48, y, 224, 1); }
+  box(46, 66, 228, 120, "#0f1a1c", INK, 4);
+  for (let y = 70; y < 184; y += 4) { ctx.fillStyle = "rgba(92,203,176,0.07)"; ctx.fillRect(48, y, 224, 1); }
   if (s.phase === "show") {
     const k = hackShowing(s);
-    text("MEMORIZE!", W / 2, 76, { align: "center", c: CANDY.blue });
+    text("MEMORIZE!", W / 2, 76, { align: "center", c: UI.blue });
     if (k >= 0) {
       const d = s.seq[k];
       box(W / 2 - 26, 98, 52, 52, colors[d], INK, 8);
       text(glyph[d], W / 2, 112, { align: "center", c: INK, size: 24, shadow: false });
     }
   } else {
-    text("YOUR TURN: TYPE THE CODE", W / 2, 76, { align: "center", c: CANDY.yellow });
+    text("YOUR TURN: TYPE THE CODE", W / 2, 76, { align: "center", c: UI.amber });
     if (s.lastOk >= 0 && M.t % 1 < 2) {
       const d = s.seq[s.lastOk];
       box(W / 2 - 20, 104, 40, 40, colors[d], INK, 8);
@@ -1285,7 +1285,7 @@ function drawHack(s) {
   const n = s.seq.length, gap = 22, x0 = W / 2 - ((n - 1) * gap) / 2;
   for (let i = 0; i < n; i++) {
     const filled = i < s.index;
-    box(x0 + i * gap - 8, 160, 16, 16, filled ? colors[s.seq[i]] : "#3d3d5c", INK, 3);
+    box(x0 + i * gap - 8, 160, 16, 16, filled ? colors[s.seq[i]] : "#3a4250", INK, 3);
     if (filled) text(glyph[s.seq[i]], x0 + i * gap, 164, { align: "center", c: INK, shadow: false });
   }
   if (coarse) text("USE THE D-PAD", W / 2, 200, { align: "center", c: WHITE, vt: true, size: 14, shadow: false });
@@ -1293,7 +1293,7 @@ function drawHack(s) {
 
 function drawCamera(s) {
   const fx = 40, fy = 62, fw = 240, fh = 150;
-  box(fx, fy, fw, fh, "#dfe6e9", INK, 2);
+  box(fx, fy, fw, fh, UI.paperLine, INK, 2);
   const A = G.art;
   // the scene inside the viewfinder
   ctx.fillStyle = A.floor; ctx.fillRect(fx, fy, fw, fh);
@@ -1306,8 +1306,8 @@ function drawCamera(s) {
   const blur = 1 - s.focus;
   const drawTarget = (x, y) => {
     ctx.fillStyle = INK; ctx.fillRect(x - 16, y - 12, 32, 24);
-    ctx.fillStyle = "#fffaf0"; ctx.fillRect(x - 14, y - 10, 28, 20);
-    ctx.fillStyle = CANDY.red; ctx.fillRect(x - 12, y - 8, 24, 3);
+    ctx.fillStyle = UI.paper; ctx.fillRect(x - 14, y - 10, 28, 20);
+    ctx.fillStyle = UI.red; ctx.fillRect(x - 12, y - 8, 24, 3);
     ctx.fillStyle = INK; for (let i = 0; i < 3; i++) ctx.fillRect(x - 12, y - 2 + i * 4, 18 - i * 4, 2);
   };
   if (blur > 0.05) {
@@ -1324,18 +1324,18 @@ function drawCamera(s) {
     ctx.beginPath(); ctx.moveTo(bx, by + 12 * sy); ctx.lineTo(bx, by); ctx.lineTo(bx + 12 * sx, by); ctx.stroke();
   }
   const cx = fx + s.cx * fw, cy = fy + s.cy * fh, cr = s.radius * fw;
-  ctx.strokeStyle = s.on ? CANDY.green : CANDY.red;
+  ctx.strokeStyle = s.on ? UI.green : UI.red;
   ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - cr - 6, cy); ctx.lineTo(cx - cr + 6, cy); ctx.moveTo(cx + cr - 6, cy); ctx.lineTo(cx + cr + 6, cy);
   ctx.moveTo(cx, cy - cr - 6); ctx.lineTo(cx, cy - cr + 6); ctx.moveTo(cx, cy + cr - 6); ctx.lineTo(cx, cy + cr + 6); ctx.stroke();
-  if (Math.floor(clock * 2) % 2) { ctx.fillStyle = CANDY.red; ctx.beginPath(); ctx.arc(fx + 16, fy + 16, 3, 0, Math.PI * 2); ctx.fill(); }
+  if (Math.floor(clock * 2) % 2) { ctx.fillStyle = UI.red; ctx.beginPath(); ctx.arc(fx + 16, fy + 16, 3, 0, Math.PI * 2); ctx.fill(); }
   text("FOCUS", fx + fw - 92, fy + 10, { c: WHITE });
   box(fx + fw - 50, fy + 10, 40, 8, PLUM, INK, 2);
-  ctx.fillStyle = s.focus >= 1 ? CANDY.green : CANDY.yellow;
+  ctx.fillStyle = s.focus >= 1 ? UI.green : UI.amber;
   ctx.fillRect(fx + fw - 50, fy + 10, 40 * s.focus, 8);
-  if (s.focus >= 1) text("SNAP NOW!", W / 2, fy + fh - 20, { align: "center", c: CANDY.green });
+  if (s.focus >= 1) text("SNAP NOW!", W / 2, fy + fh - 20, { align: "center", c: UI.green });
   if (coarse) {
-    pill("SNAP", 200, 216, 48, 12, CANDY.green);
+    pill("SNAP", 200, 216, 48, 12, UI.green);
     hit(196, 212, 56, 18, () => { pressed.a = true; });
   }
 }
@@ -1343,24 +1343,24 @@ function drawCamera(s) {
 // ---------- the interrogation desk ----------
 function drawTalk() {
   const g = T.g, persona = g.persona;
-  const bg = { boris: ["#ff7675", "#fab1a0"], dee: ["#a29bfe", "#dfe6e9"], penn: ["#0984e3", "#74b9ff"], kit: ["#fdcb6e", "#ffeaa7"] }[g.id] || ["#a29bfe", "#dfe6e9"];
+  const bg = { boris: ["#6e4a44", "#7a544d"], dee: ["#4c566a", "#556076"], penn: ["#2f4f6a", "#375a77"], kit: ["#7a6a44", "#86754d"] }[g.id] || ["#4c566a", "#556076"];
   const sh = T.phase === "verdict" && T.t < 0.25 ? Math.round((Math.random() - 0.5) * 8) : 0;
   ctx.save();
   ctx.translate(sh, sh);
   // wall with stripes and a spotlight
   ctx.fillStyle = bg[0]; ctx.fillRect(-8, -8, W + 16, H + 16);
   ctx.fillStyle = bg[1];
-  for (let x = -40; x < W + 40; x += 28) ctx.fillRect(x + ((clock * 8) % 28), 0, 12, 150);
+  for (let x = -40; x < W + 40; x += 28) ctx.fillRect(x, 0, 12, 150);
   const spot = ctx.createRadialGradient(64, 90, 10, 64, 90, 120);
-  spot.addColorStop(0, "rgba(255,255,220,0.7)"); spot.addColorStop(1, "rgba(255,255,220,0)");
+  spot.addColorStop(0, "rgba(255,236,190,0.42)"); spot.addColorStop(1, "rgba(255,236,190,0)");
   ctx.fillStyle = spot; ctx.fillRect(0, 0, W, 160);
   // window with night city
-  box(232, 108, 70, 36, "#2d3561", INK, 2);
-  ctx.fillStyle = "#ffeaa7"; for (let i = 0; i < 8; i++) ctx.fillRect(238 + (i * 9) % 60, 120 + ((i * 7) % 18), 3, 4);
+  box(232, 108, 70, 36, "#1f2a40", INK, 2);
+  ctx.fillStyle = "#d9c48a"; for (let i = 0; i < 8; i++) ctx.fillRect(238 + (i * 9) % 60, 120 + ((i * 7) % 18), 3, 4);
   // portrait
   drawPortrait(ctx, 16, 30, 4, g.id, persona.colors, T.mood, clock);
   box(14, 132, 100, 14, PLUM, INK, 3);
-  text(persona.name, 64, 135, { align: "center", c: CANDY.yellow });
+  text(persona.name, 64, 135, { align: "center", c: UI.amber });
   // speech bubble
   const bubbleText = T.phase === "verdict" ? T.verdict.reply.slice(0, Math.floor(T.replyShown)) : T.line.slice(0, Math.floor(T.shown));
   box(124, 28, 184, 66, WHITE, INK, 6);
@@ -1369,48 +1369,48 @@ function drawTalk() {
   wrap(bubbleText, 172, { vt: true, size: 16 }).slice(0, 5).forEach((l, i) => text(l, 132, 33 + i * 12, { c: INK, vt: true, size: 16, shadow: false }));
   if (T.phase === "judging") {
     const dots = ".".repeat(1 + (Math.floor(T.t * 4) % 3));
-    text(`thinking${dots}`, 132, 76, { c: "#636e72", vt: true, size: 16, shadow: false });
+    text(`thinking${dots}`, 132, 76, { c: UI.muted, vt: true, size: 16, shadow: false });
   }
   // desk
-  ctx.fillStyle = "#e17055"; ctx.fillRect(-8, 150, W + 16, H);
-  ctx.fillStyle = "#fab1a0"; ctx.fillRect(-8, 150, W + 16, 4);
-  ctx.fillStyle = "#d35400"; for (let y = 162; y < H; y += 14) ctx.fillRect(-8, y, W + 16, 1);
+  ctx.fillStyle = "#6e4a33"; ctx.fillRect(-8, 150, W + 16, H);
+  ctx.fillStyle = "#8a5f43"; ctx.fillRect(-8, 150, W + 16, 4);
+  ctx.fillStyle = "#5a3b28"; for (let y = 162; y < H; y += 14) ctx.fillRect(-8, y, W + 16, 1);
   // the fake ID card
   ctx.save();
   ctx.translate(14, 164); ctx.rotate(-0.04);
-  box(0, 0, 108, 70, "#dff9fb", INK, 4);
-  ctx.fillStyle = CANDY.purple; ctx.fillRect(0, 0, 108, 12);
+  box(0, 0, 108, 70, "#e4e8e6", INK, 4);
+  ctx.fillStyle = UI.heading; ctx.fillRect(0, 0, 108, 12);
   text("STAFF ID", 54, 2, { align: "center", c: WHITE });
-  box(6, 18, 30, 34, "#74b9ff", INK, 2);
+  box(6, 18, 30, 34, "#8aa8bf", INK, 2);
   ctx.save(); ctx.translate(7, 20); ctx.scale(1.75, 1.75); drawPerson(ctx, 0, 0, G.skin.colors, G.skin.head, "down", 0); ctx.restore();
   text(G.alias, 42, 20, { c: INK, vt: true, size: 14, shadow: false });
-  text("DEPT", 42, 32, { c: "#636e72", vt: true, size: 12, shadow: false });
-  text(G.dept, 42, 41, { c: CANDY.red, vt: true, size: 14, shadow: false });
-  const holo = `hsl(${(clock * 120) % 360},90%,65%)`;
+  text("DEPT", 42, 32, { c: UI.muted, vt: true, size: 12, shadow: false });
+  text(G.dept, 42, 41, { c: UI.badText, vt: true, size: 14, shadow: false });
+  const holo = `hsl(${(clock * 90) % 360},32%,66%)`;
   ctx.fillStyle = holo; ctx.beginPath(); ctx.arc(94, 58, 7, 0, Math.PI * 2); ctx.fill();
   text("FAKE?", 6, 57, { c: "rgba(0,0,0,0.25)", vt: true, size: 12, shadow: false });
   ctx.restore();
   // excuse form
-  box(130, 158, 180, 100, "#fffaf0", INK, 3);
-  text("EXCUSE FORM", 220, 162, { align: "center", c: CANDY.purple, shadow: false });
-  ctx.fillStyle = "#dfe6e9"; for (let y = 184; y < 230; y += 12) ctx.fillRect(136, y, 168, 1);
+  box(130, 158, 180, 100, UI.paper, INK, 3);
+  text("EXCUSE FORM", 220, 162, { align: "center", c: UI.heading, shadow: false });
+  ctx.fillStyle = UI.paperLine; for (let y = 184; y < 230; y += 12) ctx.fillRect(136, y, 168, 1);
   const typed = T.phase === "typing" ? excuseInput.value : T.text || "";
   const lines = wrap(typed, 168, { vt: true, size: 16 });
-  lines.slice(0, T.phase === "verdict" ? 3 : 4).forEach((l, i) => text(l, 136, 173 + i * 12, { c: T.phase === "verdict" ? "#636e72" : INK, vt: true, size: 16, shadow: false }));
+  lines.slice(0, T.phase === "verdict" ? 3 : 4).forEach((l, i) => text(l, 136, 173 + i * 12, { c: T.phase === "verdict" ? UI.muted : INK, vt: true, size: 16, shadow: false }));
   if (T.phase === "typing") {
     const last = lines[Math.min(3, lines.length - 1)] || "";
     ctx.font = "16px VT323";
     const cx = 136 + ctx.measureText(last).width + 1, cyy = 173 + Math.min(3, lines.length - 1) * 12;
-    if (Math.floor(clock * 3) % 2) { ctx.fillStyle = CANDY.pink; ctx.fillRect(cx, cyy + 1, 5, 11); }
-    if (!typed) text("type why you're here...", 136, 173, { c: "#b2bec3", vt: true, size: 16, shadow: false });
-    text(`${typed.length}/80`, 304, 233, { align: "right", c: "#636e72", vt: true, size: 12, shadow: false });
+    if (Math.floor(clock * 3) % 2) { ctx.fillStyle = UI.rust; ctx.fillRect(cx, cyy + 1, 5, 11); }
+    if (!typed) text("type why you're here...", 136, 173, { c: UI.faint, vt: true, size: 16, shadow: false });
+    text(`${typed.length}/80`, 304, 233, { align: "right", c: UI.muted, vt: true, size: 12, shadow: false });
     // timer bar
     const k = Math.max(0, T.timer / G.diff.excuseSeconds);
-    box(136, 246, 168, 6, "#dfe6e9", INK, 2);
-    ctx.fillStyle = k < 0.3 ? CANDY.red : k < 0.6 ? CANDY.orange : CANDY.green;
+    box(136, 246, 168, 6, UI.paperLine, INK, 2);
+    ctx.fillStyle = k < 0.3 ? UI.red : k < 0.6 ? UI.orange : UI.green;
     ctx.fillRect(136, 246, 168 * k, 6);
-    text(`${Math.ceil(T.timer)}s`, 136, 233, { c: k < 0.3 ? CANDY.red : "#636e72", vt: true, size: 12, shadow: false });
-    pill("SAY IT", 240, 266, 64, 16, CANDY.pink);
+    text(`${Math.ceil(T.timer)}s`, 136, 233, { c: k < 0.3 ? UI.badText : UI.muted, vt: true, size: 12, shadow: false });
+    pill("SAY IT", 240, 266, 64, 16, UI.rust);
     hit(240, 266, 64, 16, () => { if (T.t > 0.3) submitExcuse(); });
     text("ENTER to say it", 136, 270, { c: WHITE, vt: true, size: 14, shadow: INK });
   }
@@ -1418,8 +1418,8 @@ function drawTalk() {
     const v = T.verdict;
     // notes
     const notes = v.notes || [];
-    notes.forEach((n, i) => text(`${n.sign} ${n.text}`, 136, 211 + i * 10, { c: n.sign === "+" ? "#00a86b" : CANDY.red, vt: true, size: 12, shadow: false }));
-    if (v.source === "claude" && v.aiNote) text(`AI: ${v.aiNote}`.slice(0, 44), 136, 242, { c: CANDY.purple, vt: true, size: 12, shadow: false });
+    notes.forEach((n, i) => text(`${n.sign} ${n.text}`, 136, 211 + i * 10, { c: n.sign === "+" ? UI.okText : UI.badText, vt: true, size: 12, shadow: false }));
+    if (v.source === "claude" && v.aiNote) text(`AI: ${v.aiNote}`.slice(0, 44), 136, 242, { c: UI.heading, vt: true, size: 12, shadow: false });
     // stamp
     const k = Math.min(1, T.t / 0.18);
     const scale = 2.4 - 1.4 * ease(k);
@@ -1428,7 +1428,7 @@ function drawTalk() {
     ctx.rotate(-0.22);
     ctx.scale(scale, scale);
     ctx.globalAlpha = Math.min(1, k * 1.5) * 0.92;
-    const col = v.ok ? "#00b894" : "#d63031";
+    const col = v.ok ? "#2f7d4f" : "#a8352f";
     ctx.strokeStyle = col; ctx.lineWidth = 3;
     ctx.strokeRect(-56, -14, 112, 28);
     ctx.font = '12px "Press Start 2P"'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = col;
@@ -1437,30 +1437,30 @@ function drawTalk() {
     ctx.globalAlpha = 1;
     text(v.source === "claude" ? "JUDGED BY CLAUDE" : "JUDGED BY THE RULES ENGINE", 14, 244, { c: WHITE, vt: true, size: 12, shadow: INK });
     if (T.t > 0.8) {
-      pill(v.ok ? "SNEAK ON" : G.chances > 1 ? "OUCH" : "...", 14, 262, 100, 18, v.ok ? CANDY.green : CANDY.red);
+      pill(v.ok ? "SNEAK ON" : G.chances > 1 ? "OUCH" : "...", 14, 262, 100, 18, v.ok ? UI.green : UI.red);
       hit(14, 262, 100, 18, () => { pressed.a = true; });
     }
   }
-  if (T.phase === "intro") text(coarse ? "TAP" : "ENTER ▶", 300, 84, { align: "right", c: "#b2bec3", vt: true, size: 12, shadow: false });
+  if (T.phase === "intro") text(coarse ? "TAP" : "ENTER ▶", 300, 84, { align: "right", c: UI.faint, vt: true, size: 12, shadow: false });
   ctx.restore();
 }
 
 function drawPause() {
-  ctx.fillStyle = "rgba(27,16,51,0.75)";
+  ctx.fillStyle = "rgba(14,16,22,0.75)";
   ctx.fillRect(0, 0, W, H);
-  box(80, 60, 160, 168, "#fffaf0");
-  text("PAUSED", W / 2, 72, { align: "center", c: CANDY.purple, shadow: false });
+  box(80, 60, 160, 168, UI.paper);
+  text("PAUSED", W / 2, 72, { align: "center", c: UI.heading, shadow: false });
   PAUSE_ITEMS.forEach((it, i) => {
     const label = it === "MUSIC" ? `MUSIC: ${save.music ? "ON" : "OFF"}` : it === "SOUND" ? `SOUND: ${save.sound ? "ON" : "OFF"}` : it;
     const y = 96 + i * 24;
-    pill(label, 96, y, 128, 16, pauseRow === i ? CANDY.pink : CANDY.lilac);
+    pill(label, 96, y, 128, 16, pauseRow === i ? UI.rust : UI.slate);
     hit(96, y, 128, 16, () => { pauseRow = i; pauseAction(it); });
   });
 }
 
 function drawResult() {
-  box(30, 44, 260, 210, "#fffaf0");
-  const col = R.won ? CANDY.green : CANDY.red;
+  box(30, 44, 260, 210, UI.paper);
+  const col = R.won ? UI.green : UI.red;
   box(30, 44, 260, 24, col, INK, 4);
   text(R.title, W / 2, 52, { align: "center", c: WHITE });
   wrap(R.sub, 236, { vt: true, size: 16 }).forEach((l, i) => text(l, 42, 76 + i * 13, { c: INK, vt: true, size: 16, shadow: false }));
@@ -1471,19 +1471,19 @@ function drawResult() {
       ctx.save();
       ctx.translate(124 + i * 36, 120);
       ctx.scale(3 * k, 3 * k);
-      drawIcon(ctx, "star", -3.5, -3.5, on ? CANDY.yellow : "#dfe6e9");
+      drawIcon(ctx, "star", -3.5, -3.5, on ? UI.amber : UI.paperLine);
       ctx.restore();
     }
-    const labels = ["MADE IT OUT", G.fails === 0 ? "NO FAILED EXCUSES" : `${G.fails} FAILED EXCUSE${G.fails > 1 ? "S" : ""}`, R.par ? `PAR ${fmt(R.par)}` : "NO PAR"];
-    labels.forEach((l, i) => text(`${i < R.stars ? "★" : "☆"} ${l}`, 50, 148 + i * 12, { c: i < R.stars ? INK : "#b2bec3", vt: true, size: 16, shadow: false }));
+    const labels = ["MADE IT OUT", G.fails === 0 ? "NEVER DENIED" : `DENIED ${G.fails}x`, R.par ? `PAR ${fmt(R.par)}` : "NO PAR"];
+    labels.forEach((l, i) => text(`${i < R.stars ? "★" : "☆"} ${l}`, 50, 148 + i * 12, { c: i < R.stars ? INK : UI.faint, vt: true, size: 16, shadow: false }));
   }
   const stats = [`TIME ${fmt(R.elapsed)}`, `CAUGHT ${G.caughtCount}x`, `TALKED OUT ${G.passes}x`, G.bot ? `BOT ${fmt(G.bot)}` : ""].filter(Boolean);
-  stats.forEach((s, i) => text(s, 180, 148 + i * 12, { c: CANDY.purple, vt: true, size: 16, shadow: false }));
+  stats.forEach((s, i) => text(s, 180, 148 + i * 12, { c: UI.heading, vt: true, size: 16, shadow: false }));
   const items = resultItems();
   const w = 74, gap = 8, x0 = W / 2 - (items.length * w + (items.length - 1) * gap) / 2;
   items.forEach((it, i) => {
     const x = x0 + i * (w + gap);
-    pill(it, x, 222, w, 18, R.row === i ? CANDY.pink : CANDY.lilac);
+    pill(it, x, 222, w, 18, R.row === i ? UI.rust : UI.slate);
     hit(x, 222, w, 18, () => { R.row = i; resultAction(it); });
   });
 }

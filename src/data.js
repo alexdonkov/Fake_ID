@@ -18,7 +18,7 @@ export const DIFFICULTIES = {
 };
 export const DIFFICULTY_ORDER = ["easy", "medium", "hard"];
 
-const UNIFORM = { k: "#14141f", h: "#1f3a6b", H: "#14213d", c: "#3a6ea5", C: "#274b73", w: "#dbe9f6", p: "#1f2a44", f: "#111118", g: "#14141f", r: "#2b1d14", b: "#ffd23f" };
+const UNIFORM = { k: "#14141f", h: "#1f3a6b", H: "#14213d", c: "#3a6ea5", C: "#274b73", w: "#dbe9f6", p: "#1f2a44", f: "#111118", g: "#14141f", r: "#2b1d14", b: "#d9b04a" };
 
 export const GUARD_PERSONAS = {
   boris: {
@@ -33,7 +33,7 @@ export const GUARD_PERSONAS = {
     persona: "Bored night-shift guard who wants a quiet night. Lets most things slide if it means less paperwork, but not total nonsense.",
     first: "Ugh... it's 2 AM. Who are you and what are you doing?",
     again: "Seriously? You again? Talk.",
-    colors: { ...UNIFORM, s: "#8d5524", h: "#7a2e8e", H: "#4e1d5c" },
+    colors: { ...UNIFORM, s: "#8d5524", h: "#6a4478", H: "#47304f" },
   },
   penn: {
     id: "penn", name: "MR. PENN",
@@ -47,7 +47,7 @@ export const GUARD_PERSONAS = {
     persona: "Rookie guard in their first week. Eager and by-the-book. Impressed by job titles and confident people, but anything not in the handbook makes them nervous.",
     first: "S-stop right there! I... I have to ask what you're doing here.",
     again: "You again?! The handbook says I should... um... explain!",
-    colors: { ...UNIFORM, s: "#c68642", h: "#e07a1f", H: "#a8560f" },
+    colors: { ...UNIFORM, s: "#c68642", h: "#c8762e", H: "#94531f" },
   },
 };
 
@@ -56,25 +56,25 @@ export const SKINS = [
     id: "agent", name: "AGENT", head: "fedora",
     desc: "a tan trench coat and a fedora",
     perk: "No disguise. Your words do all the work.",
-    colors: { k: "#1b1b2f", s: "#f2c08f", h: "#3b3f4a", H: "#c0394b", c: "#c9a063", C: "#8f6b3a", w: "#f4f1e8", p: "#33384a", f: "#1b1b2f", g: "#1b1b2f", r: "#4a3222", b: "#e0b04a" },
+    colors: { k: "#1b1b2f", s: "#f2c08f", h: "#3b3f4a", H: "#9e3a40", c: "#c9a063", C: "#8f6b3a", w: "#f4f1e8", p: "#33384a", f: "#1b1b2f", g: "#1b1b2f", r: "#4a3222", b: "#e0b04a" },
   },
   {
     id: "courier", name: "COURIER", head: "cap",
     desc: "a red courier jacket and cap",
     perk: "Delivery stories land better.",
-    colors: { k: "#1b1b2f", s: "#c68642", h: "#e4572e", H: "#a83a1c", c: "#e4572e", C: "#a83a1c", w: "#ffd23f", p: "#2b3a67", f: "#1b1b2f", g: "#1b1b2f", r: "#2b1d14", b: "#ffd23f" },
+    colors: { k: "#1b1b2f", s: "#c68642", h: "#c25a36", H: "#8f3e22", c: "#c25a36", C: "#8f3e22", w: "#d9b04a", p: "#2b3a67", f: "#1b1b2f", g: "#1b1b2f", r: "#2b1d14", b: "#d9b04a" },
   },
   {
     id: "cleaner", name: "CLEANER", head: "beanie",
     desc: "blue cleaning overalls and a green beanie",
     perk: "Cleaning and repair stories land better.",
-    colors: { k: "#1b1b2f", s: "#8d5524", h: "#3bb273", H: "#2a7f52", c: "#4f9dde", C: "#2e6fa8", w: "#ffd23f", p: "#2e6fa8", f: "#1b1b2f", g: "#1b1b2f", r: "#1b1b2f", b: "#ffd23f" },
+    colors: { k: "#1b1b2f", s: "#8d5524", h: "#4f9a62", H: "#36704a", c: "#4f84b4", C: "#365f86", w: "#d9b04a", p: "#365f86", f: "#1b1b2f", g: "#1b1b2f", r: "#1b1b2f", b: "#d9b04a" },
   },
   {
     id: "executive", name: "EXECUTIVE", head: "hair",
     desc: "a sharp navy suit",
     perk: "Boss and meeting stories land better.",
-    colors: { k: "#1b1b2f", s: "#f1c27d", h: "#2b1d14", H: "#2b1d14", c: "#3d405b", C: "#2a2c40", w: "#ffffff", p: "#2a2c40", f: "#1b1b2f", g: "#1b1b2f", r: "#2b1d14", b: "#c0394b" },
+    colors: { k: "#1b1b2f", s: "#f1c27d", h: "#2b1d14", H: "#2b1d14", c: "#3d405b", C: "#2a2c40", w: "#ffffff", p: "#2a2c40", f: "#1b1b2f", g: "#1b1b2f", r: "#2b1d14", b: "#9e3a40" },
   },
 ];
 
